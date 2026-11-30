@@ -39,15 +39,5 @@
     "type": "SCHEDULE_CHANGE",
     "validFrom": 1790932440000,
     "validTo": 1796956200000
-  },
-  "a9293d5277ef2ce7": {
-    "description": "Durch vorzeitige Zugwenden im Außenbereich kann es auch zu Teilausfällen zu kommen.\n\nGrund für diese Beeinträchtigungen war die Vorfahrt anderer S-Bahnen.",
-    "message_id": "1576968750584959098",
-    "severity": 3,
-    "stations": [],
-    "title": "Vorfahrt anderer Züge  - Derzeit kommt es auf der Stammstrecke in beide Richtungen zu Folgeverspätungen von 10 bis 15 Minuten.",
-    "type": "INCIDENT",
-    "validFrom": 1796045280000,
-    "validTo": 1796052600000
   }
 }
