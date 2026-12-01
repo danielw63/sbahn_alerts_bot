@@ -39,19 +39,5 @@
     "type": "SCHEDULE_CHANGE",
     "validFrom": 1790932440000,
     "validTo": 1796956200000
-  },
-  "b4ddc11a99cf7bcb": {
-    "description": "Zur Betriebsstabilisierung verkehrt die Linie S6 abweichend der regulären Linienführung wie folgt:\n\n- Die S6 wird zwischen **Pasing** → **Ostbahnhof Gleis 7-13 (Fernbahn)** → **Trudering** umgeleitet und die Stammstrecke wird nicht angefahren. Die Halte **Leuchtenbergring** und **Berg am Laim** entfallen.\n- Die S6 verkehrt zwischen **Trudering** → **Ostbahnhof** → **Obermenzing** auf dem Regelweg durch die Stammstrecke mit allen geplanten Halten.\n\nDer Grund hierfür ist eine Reparatur an einem Signal.",
-    "message_id": "1577225439179702445",
-    "severity": 3,
-    "stations": [
-      "Ostbahnhof",
-      "Pasing",
-      "Laim"
-    ],
-    "title": "Reparatur an einem Signal - Auf der Stammstrecke kommt es in Richtung Ostbahnhof zu Verspätungen von bis zu 10 Minuten teilweise auch höher. Zusätzlich kommt es zu vorzeitigen Zugwenden auf den Außenästen der S-Bahnen.",
-    "type": "INCIDENT",
-    "validFrom": 1796105340000,
-    "validTo": 1796115600000
   }
 }
