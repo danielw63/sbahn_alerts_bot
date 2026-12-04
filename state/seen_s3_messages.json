@@ -1,4 +1,64 @@
 {
+  "1330dd177eb27c54": {
+    "description": "Auf Grund von Bauarbeiten zur 2. Stammstrecke kommt es von Sonntag, 06.12.2026, 18:00 Uhr bis Montag, 07.12.2026, 04:40 Uhr zu umfangreichen Einschränkungen im S-Bahn-Verkehr. Betroffen sind insbesondere die Stammstrecke zwischen Pasing und Ostbahnhof sowie der Abschnitt Laim–Dachau. Die S-Bahn-Station Berg am Laim wird nicht bedient; alternativ verkehren die Buslinien 190 Richtung Ostbahnhof bzw. Riem und 185 Richtung Trudering.\n\n- S2: Züge in bzw. aus Richtung Erding beginnen und enden am Ostbahnhof an den Gleisen 6–13 und fahren zwischen Ostbahnhof und Riem ohne Halt. Wegen gleichzeitiger Bauarbeiten zwischen Laim und Allach verkehren die Züge nur zwischen Allach und Dachau Bahnhof sowie zwischen Dachau Bahnhof und Erdweg. Zwischen Allach und Dachau besteht über Moosach Ersatzverkehr mit Bussen; ab Moosach kann die S1 Richtung Ostbahnhof genutzt werden.\n- S3: Züge Richtung Holzkirchen halten zusätzlich in Laim an Gleis 2.\n- S4: Züge in bzw. aus Richtung Geltendorf beginnen und enden in Pasing. Die Züge in bzw. aus Richtung Zorneding/Trudering fallen zwischen Pasing und Trudering bzw. Zorneding aus; alternativ sind andere Verkehrsmittel des MVV zu nutzen.\n- S5: Züge in bzw. aus Richtung Kreuzstraße beginnen und enden am Ostbahnhof. Die Züge in bzw. aus Richtung Pasing fallen zwischen Ostbahnhof und Pasing aus.\n- S6: Züge in bzw. aus Richtung Ebersberg beginnen und enden in Trudering; ab Trudering sind andere Verkehrsmittel des MVV zu nutzen. Züge in bzw. aus Richtung Tutzing beginnen und enden am Heimeranplatz an Gleis 11.\n- S8: Züge in bzw. aus Richtung Flughafen beginnen und enden an der Hackerbrücke. Züge in bzw. aus Richtung Herrsching beginnen und enden am Hauptbahnhof an den Gleisen 20–35 und fahren zwischen Hauptbahnhof und Pasing ohne Halt.",
+    "message_id": "1578440987343331375",
+    "severity": 3,
+    "stations": [
+      "Hackerbrücke",
+      "München Hbf",
+      "Holzkirchen",
+      "Ostbahnhof",
+      "Pasing",
+      "Laim"
+    ],
+    "title": "Zugausfälle, Umleitungen und Ersatzverkehr zwischen Pasing und Ostbahnhof sowie Laim und Dachau (Nacht 06./07.12.2026)",
+    "type": "SCHEDULE_CHANGE",
+    "validFrom": 1795366800000,
+    "validTo": 1796614800000
+  },
+  "298ddab911db63aa": {
+    "description": "Auf Grund von Bauarbeiten zur 2. Stammstrecke am Ostbahnhof/Leuchtenbergring kommt es in der Nacht von Montag, 14.12.2026, auf Dienstag, 15.12.2026, von 21:20 Uhr bis 04:40 Uhr zu umfangreichen Einschränkungen zwischen Pasing und Ostbahnhof/Riem/Giesing/Trudering. Es kommt zu Umleitungen, Zug- und Haltausfällen. Zwischen Ostbahnhof und Trudering besteht Ersatzverkehr mit Bussen.\n\n- S1: Züge in bzw. aus Richtung Freising/Flughafen beginnen und enden am Hauptbahnhof an den Gleisen 27–36 und halten nicht an der Hackerbrücke.\n- S2: Züge in bzw. aus Richtung Erding beginnen und enden am Ostbahnhof und fahren zwischen Ostbahnhof und Riem ohne Halt. Züge in bzw. aus Richtung Petershausen/Altomünster beginnen und enden am Isartor.\n- S3: Züge in bzw. aus Richtung Holzkirchen beginnen und enden in Giesing. Züge in bzw. aus Richtung Mammendorf beginnen und enden in Pasing.\n- S4: Züge in bzw. aus Richtung Trudering fallen zwischen Trudering und Pasing aus. Züge in bzw. aus Richtung Geltendorf beginnen und enden am Heimeranplatz an Gleis 11.\n- S5: Züge in bzw. aus Richtung Kreuzstraße beginnen und enden in Giesing. Züge in bzw. aus Richtung Pasing fallen zwischen Giesing und Pasing aus.\n- S6/S8: Züge in bzw. aus Richtung Ebersberg beginnen und enden in Trudering; zwischen Trudering und Ostbahnhof besteht Ersatzverkehr mit Bussen. Züge in bzw. aus Richtung Herrsching beginnen und enden in Pasing. Züge aus Richtung Tutzing fahren zum Flughafen, Züge aus Richtung Flughafen fahren nach Tutzing.\n- S7: Züge in bzw. aus Richtung Wolfratshausen verkehren planmäßig zwischen Hauptbahnhof und Wolfratshausen.\n\nDie Ersatzhaltestellen befinden sich am Ostbahnhof in der Friedenstraße, am Leuchtenbergring beidseitig in der Ampfingstraße an der Bushaltestelle 59, in Berg am Laim beidseitig in der Kreillerstraße an der Bushaltestelle 185 und in Trudering am Busbahnhof. Als weitere Alternativen können zwischen Isartor, Rosenheimer Platz, Ostbahnhof und Leuchtenbergring die S8, zwischen Berg am Laim und Ostbahnhof die Buslinien 190/191, zwischen Hauptbahnhof und Trudering die U2 sowie zwischen Trudering und Berg am Laim die Buslinie 185 genutzt werden.",
+    "message_id": "1578440989016858817",
+    "severity": 3,
+    "stations": [
+      "Rosenheimer Platz",
+      "Hackerbrücke",
+      "München Hbf",
+      "Holzkirchen",
+      "Mammendorf",
+      "Ostbahnhof",
+      "Isartor",
+      "Giesing",
+      "Pasing",
+      "Laim"
+    ],
+    "title": "Zugausfälle, Umleitungen und Ersatzverkehr zwischen Pasing und Ostbahnhof/Riem/Giesing/Trudering (Nacht 14./15.12.2026)",
+    "type": "SCHEDULE_CHANGE",
+    "validFrom": 1796399280000,
+    "validTo": 1797306000000
+  },
+  "3908655acb652ba3": {
+    "description": "Auf Grund von Stellwerksarbeiten auf der Stammstrecke kommt es von Donnerstag, 10.12.2026, 21:20 Uhr bis Freitag, 11.12.2026, 05:00 Uhr zu umfangreichen Einschränkungen im S-Bahn-Verkehr, insbesondere zwischen Ostbahnhof und Isartor sowie zwischen Ostbahnhof und Johanneskirchen. Zwischen Ostbahnhof und Isartor sowie zwischen Ostbahnhof und Johanneskirchen besteht Ersatzverkehr mit Bussen. Die Stationen Berg am Laim, Leuchtenbergring und St. Martin-Straße werden nicht von der S-Bahn bedient; bitte nutzen Sie andere Verkehrsmittel des MVV.\n\n- S1: Züge in bzw. aus Richtung Freising/Flughafen beginnen und enden am Hauptbahnhof an den Gleisen 27–35 und halten nicht an der Hackerbrücke. Zwischen Moosach und Freising finden gleichzeitig Bauarbeiten statt; hierzu sind die gesonderten Informationen zu beachten.\n- S2: Züge in bzw. aus Richtung Erding beginnen und enden am Ostbahnhof an den Gleisen 6–13 und fahren zwischen Ostbahnhof und Riem ohne Halt. Züge in bzw. aus Richtung Petershausen/Altomünster beginnen und enden am Isartor.\n- S3: Züge in bzw. aus Richtung Mammendorf beginnen und enden am Isartor. Züge in bzw. aus Richtung Holzkirchen beginnen und enden in Giesing; ab Giesing sind andere Verkehrsmittel des MVV zu nutzen.\n- S4: Züge in bzw. aus Richtung Geltendorf beginnen und enden in Pasing. Züge in bzw. aus Richtung Trudering fallen zwischen Pasing und Trudering aus; alternativ sind andere Verkehrsmittel des MVV zu nutzen.\n- S5: Züge in bzw. aus Richtung Kreuzstraße beginnen und enden in Giesing; ab Giesing sind andere Verkehrsmittel des MVV zu nutzen.\n- S6: Züge in bzw. aus Richtung Ebersberg beginnen und enden in Trudering; ab Trudering sind andere Verkehrsmittel des MVV zu nutzen. Züge in bzw. aus Richtung Tutzing beginnen und enden am Heimeranplatz an Gleis 11.\n- S8: Züge in bzw. aus Richtung Herrsching beginnen und enden in Pasing. Züge in bzw. aus Richtung Flughafen beginnen und enden in Johanneskirchen; zwischen Ostbahnhof und Johanneskirchen besteht Ersatzverkehr mit Bussen. Zwischen Ostbahnhof und Pasing fallen die Züge der S8 aus.\n\nFür den Ersatzverkehr zwischen Ostbahnhof und Isartor befinden sich die Ersatzhaltestellen am Ostbahnhof am Busbahnhof, am Rosenheimer Platz in der Rosenheimer Straße beidseitig und am Isartor in der Zweibrückenstraße an der Haltestelle 132. Für den Ersatzverkehr zwischen Ostbahnhof und Johanneskirchen befinden sich die Ersatzhaltestellen am Ostbahnhof in der Friedenstraße, am Leuchtenbergring in der Ampfingstraße beidseitig an der Haltestelle 59, in Daglfing in der Ostpreußenstraße beidseitig an der Haltestelle 183 Posener Platz, in Englschalking an der Freischützstraße/Ostpreußenstraße und in Johanneskirchen an der Freischützstraße an der Haltestelle 154.",
+    "message_id": "1578440987687133357",
+    "severity": 3,
+    "stations": [
+      "Rosenheimer Platz",
+      "St.-Martin-Straße",
+      "Hackerbrücke",
+      "München Hbf",
+      "Holzkirchen",
+      "Mammendorf",
+      "Ostbahnhof",
+      "Isartor",
+      "Giesing",
+      "Pasing",
+      "Laim"
+    ],
+    "title": "Zugausfälle, Umleitungen und Ersatzverkehr zwischen Pasing und Johanneskirchen (Nacht 10./11.12.2026)",
+    "type": "SCHEDULE_CHANGE",
+    "validFrom": 1796398440000,
+    "validTo": 1796965140000
+  },
   "4e1e7061296b411c": {
     "description": "Ab dem 25. August 2026 ist aufgrund von Bauarbeiten am Bahnhof Laim bis Mitte 2028 mit Änderungen bei den Fahrten in Richtung Münchner Innenstadt zu rechnen. Diese Änderungen betreffen ausschließlich die Fahrten in Richtung Innenstadt. Bei den Fahrten aus der Stadt heraus halten alle S-Bahn-Züge weiterhin wie gewohnt in Laim. Fahrgäste, die aus Richtung Pasing kommen und mit den Linien S3, S4, S6 oder S8 nach Laim fahren: Diese Linien halten in Richtung Stadtzentrum nicht mehr am Bahnhof Laim. Fahrgäste, die nach Laim fahren möchten, werden gebeten, mit der S-Bahn bis Hirschgarten weiterzufahren, dort auf demselben Bahnsteig umzusteigen und dann mit der nächsten S-Bahn zurück nach Laim zu fahren.  Mit einem für Laim gültigen Fahrschein ist es möglich, bis Hirschgarten weiterzufahren und dann zurück nach Laim zu fahren. Durch den zusätzlichen Umstieg kann sich die Fahrzeit verlängern. Den Fahrgästen wird empfohlen, vor Fahrtantritt die Anschlussinformationen zu überprüfen, die aktuellen Fahrgastinformationen im Zug und am Bahnhof zu beachten und insbesondere zu Beginn des Schuljahres sowie in den ersten Tagen des Betriebs die zusätzliche Fahrzeit einzuplanen. Kurz zusammengefasst: Bauarbeiten am Bahnhof Laim vom 25.08.2026 bis voraussichtlich Mitte 2028 Die Linien S3, S4, S6 und S8 halten stadteinwärts nicht in Laim. Stadtauswärts ergeben sich keine Änderungen. Fahrgäste mit Ziel Laim fahren bitte bis Hirschgarten weiter, steigen dort um und fahren mit der nächsten S-Bahn zurück nach Laim. Kein zusätzliches Ticket erforderlich. Die Linien S1, S2 und S5 sind nicht betroffen und halten weiterhin in beiden Fahrtrichtungen in Laim.",
     "severity": 2,
