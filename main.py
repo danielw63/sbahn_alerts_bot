@@ -2,46 +2,67 @@
 """
 main.py
 -------
-Entry point for the GitHub Action. On every run it:
+Entry point for the GitHub Action. Statelessly syncs active MVG service
+messages for a line (default: S3) to a Discord channel using a Bot token.
 
-  1. Fetches all current MVG service messages and keeps only line S3.
-  2. Classifies each message into Info / Kleine Warnung / Große Warnung
-     based on which stations it mentions (see segments.py).
-  3. Compares against state/seen_s3_messages.json to find:
-       - newly appeared messages -> each sent as its own Discord message,
-         whose message id is stored in the state file
-       - previously-seen messages that are no longer active (either
-         gone from the API entirely, OR still listed but past their own
-         validTo) -> their original Discord message gets DELETED again
-         (unless disabled via DELETE_RESOLVED=false), so the channel
-         only ever shows currently-active disruptions instead of
-         growing forever
-  4. Writes the updated state back to disk (the workflow commits it).
+On every run it:
+  1. Fetches all current MVG service messages, keeps only LINE, filters out
+     expired alerts, and deduplicates duplicate MVG feed records.
+  2. Classifies each alert into Info / Kleine Warnung / Große Warnung
+     based on mentioned stations (see segments.py).
+  3. Reads the bot's existing alert messages directly from the Discord channel
+     (identifying each alert via its stable key in the embed footer) and
+     reconciles them declaratively:
+       - New alert            -> POST new Discord message
+       - Updated alert        -> PATCH existing Discord message in-place
+       - Expired / gone alert -> DELETE Discord message (unless DELETE_RESOLVED=false)
+       - Duplicate bot msg    -> DELETE extra copy
+
+No local state file or git commits are needed; Discord itself is the
+source of truth.
 
 Required environment variables:
-    DISCORD_WEBHOOK_URL   Discord webhook URL to post to
-    SUBREDDITS is NOT used here (that's the Reddit bot) -- n/a
+    DISCORD_BOT_TOKEN     Discord Bot token
+    DISCORD_CHANNEL_ID    Target Discord channel ID
 
 Optional environment variables:
     LINE                  Line label to watch, default "S3"
-    STATE_FILE            Path to the state file, default
-                           "state/seen_s3_messages.json"
-    DELETE_RESOLVED       "true"/"false", default "true". If "false",
-                           resolved alerts are simply forgotten instead
-                           of having their Discord message deleted (it
-                           stays in the channel forever).
+    DELETE_RESOLVED       "true"/"false", default "true"
 """
 
 from __future__ import annotations
 
 import os
 import sys
+from dataclasses import dataclass
+from typing import Any
 
-from discord_notify import build_embed, delete_message, send_new_alert
+from discord_notify import (
+    DiscordBotClient,
+    build_embed,
+    embeds_equal,
+    extract_alert_key,
+)
 from html_utils import html_to_discord_text
-from mvg_client import fetch_messages, filter_by_line, is_expired, message_id, message_type
+from mvg_client import (
+    deduplicate_messages,
+    fetch_messages,
+    filter_by_line,
+    is_expired,
+)
 from segments import classify
-from state import load_state, save_state
+
+
+@dataclass
+class SyncResult:
+    active: int = 0
+    expired_filtered: int = 0
+    duplicates_collapsed: int = 0
+    sent: int = 0
+    updated: int = 0
+    unchanged: int = 0
+    deleted: int = 0
+    errors: int = 0
 
 
 def env_bool(name: str, default: bool) -> bool:
@@ -51,114 +72,191 @@ def env_bool(name: str, default: bool) -> bool:
     return val.strip().lower() in ("1", "true", "yes", "on")
 
 
+def build_desired_embeds(
+    raw_messages: list[dict[str, Any]], line: str
+) -> tuple[dict[str, dict[str, Any]], int, int]:
+    """
+    Filter, expire, deduplicate, classify, and render active MVG messages
+    into a mapping of alert_key -> Discord embed.
+
+    Returns (desired_embeds, expired_count, collapsed_duplicates_count).
+    """
+    line_messages = filter_by_line(raw_messages, line)
+
+    active_raw = [m for m in line_messages if not is_expired(m)]
+    expired_count = len(line_messages) - len(active_raw)
+
+    deduped = deduplicate_messages(active_raw, line)
+    collapsed_duplicates = len(active_raw) - len(deduped)
+
+    desired: dict[str, dict[str, Any]] = {}
+    for key, msg in deduped:
+        clean_description = html_to_discord_text(msg["description"])
+        title = msg["title"]
+
+        # Classify on title + cleaned description so HTML tags cannot split
+        # station names across tag boundaries.
+        severity, stations = classify(f"{title}\n{clean_description}")
+
+        desired[key] = build_embed(
+            title=title,
+            description=clean_description,
+            severity=severity,
+            line_label=line,
+            msg_type=msg["type"],
+            matched_stations=stations,
+            alert_key=key,
+            valid_from=msg["validFrom"],
+            valid_to=msg["validTo"],
+        )
+
+    return desired, expired_count, collapsed_duplicates
+
+
+def reconcile_channel(
+    *,
+    desired_embeds: dict[str, dict[str, Any]],
+    channel_messages: list[dict[str, Any]],
+    bot_user_id: str,
+    line: str,
+    client: DiscordBotClient,
+    delete_resolved: bool = True,
+) -> SyncResult:
+    """Reconcile Discord channel messages against the desired active alerts."""
+    result = SyncResult(active=len(desired_embeds))
+
+    # Index managed messages authored by this bot (channel_messages is newest-first).
+    existing_by_key: dict[str, dict[str, Any]] = {}
+    duplicate_msg_ids: list[str] = []
+    empty_bot_messages = 0
+
+    for msg in channel_messages:
+        author = msg.get("author") or {}
+        if str(author.get("id", "")) != bot_user_id:
+            continue
+
+        embeds = msg.get("embeds") or []
+        if not embeds:
+            if not (msg.get("content") or "").strip():
+                empty_bot_messages += 1
+            continue
+
+        key = extract_alert_key(embeds[0], line)
+        if not key:
+            continue
+
+        if key in existing_by_key:
+            duplicate_msg_ids.append(str(msg["id"]))
+        else:
+            existing_by_key[key] = msg
+
+    if empty_bot_messages and not existing_by_key:
+        print(
+            f"Warning: saw {empty_bot_messages} bot message(s) with empty embeds/content. "
+            "Check that 'Message Content Intent' is enabled in the Discord Developer Portal.",
+            file=sys.stderr,
+        )
+
+    # 1. Create new alerts or update changed ones in-place.
+    for key, embed in desired_embeds.items():
+        existing_msg = existing_by_key.get(key)
+        if existing_msg is None:
+            try:
+                client.send_embed(embed)
+                result.sent += 1
+            except Exception as exc:  # noqa: BLE001
+                print(f"Error sending alert '{embed['title']}': {exc}", file=sys.stderr)
+                result.errors += 1
+        else:
+            existing_embed = (existing_msg.get("embeds") or [{}])[0]
+            if embeds_equal(embed, existing_embed):
+                result.unchanged += 1
+            else:
+                try:
+                    client.edit_embed(str(existing_msg["id"]), embed)
+                    result.updated += 1
+                except Exception as exc:  # noqa: BLE001
+                    print(
+                        f"Error updating alert '{embed['title']}': {exc}",
+                        file=sys.stderr,
+                    )
+                    result.errors += 1
+
+    # 2. Delete resolved/expired alerts and any duplicate copies in the channel.
+    if delete_resolved:
+        to_delete: list[tuple[str, str]] = [
+            (str(msg["id"]), key)
+            for key, msg in existing_by_key.items()
+            if key not in desired_embeds
+        ]
+        to_delete.extend((msg_id, "duplicate") for msg_id in duplicate_msg_ids)
+
+        for msg_id, label in to_delete:
+            try:
+                client.delete_message(msg_id)
+                result.deleted += 1
+            except Exception as exc:  # noqa: BLE001
+                print(
+                    f"Error deleting message {msg_id} ({label}): {exc}",
+                    file=sys.stderr,
+                )
+                result.errors += 1
+
+    return result
+
+
 def main() -> int:
-    webhook_url = os.environ.get("DISCORD_WEBHOOK_URL")
-    if not webhook_url:
-        print("DISCORD_WEBHOOK_URL is not set.", file=sys.stderr)
+    bot_token = os.environ.get("DISCORD_BOT_TOKEN")
+    channel_id = os.environ.get("DISCORD_CHANNEL_ID")
+
+    if not bot_token:
+        print("DISCORD_BOT_TOKEN is not set.", file=sys.stderr)
+        return 1
+    if not channel_id:
+        print("DISCORD_CHANNEL_ID is not set.", file=sys.stderr)
         return 1
 
     line = os.environ.get("LINE", "S3")
-    state_file = os.environ.get("STATE_FILE", "state/seen_s3_messages.json")
     delete_resolved = env_bool("DELETE_RESOLVED", True)
 
     try:
         all_messages = fetch_messages()
-    except Exception as exc:  # noqa: BLE001 - want a clean, actionable log line
+    except Exception as exc:  # noqa: BLE001
         print(f"Error fetching MVG messages: {exc}", file=sys.stderr)
         return 1
 
-    line_messages = filter_by_line(all_messages, line)
+    desired_embeds, expired_count, collapsed_dups = build_desired_embeds(
+        all_messages, line
+    )
 
-    # MVG often keeps a message listed in the API well past its own
-    # validTo. We filter those out ourselves so they're treated exactly
-    # like a disappeared/resolved message below (-> their Discord message
-    # gets deleted), instead of lingering in the channel until MVG itself
-    # gets around to removing them.
-    expired_count = sum(1 for m in line_messages if is_expired(m))
-    line_messages = [m for m in line_messages if not is_expired(m)]
+    client = DiscordBotClient(bot_token, channel_id)
+    try:
+        bot_user_id = client.get_bot_user_id()
+        channel_messages = client.list_channel_messages()
+    except Exception as exc:  # noqa: BLE001
+        print(f"Error reading Discord channel state: {exc}", file=sys.stderr)
+        return 1
 
-    # id -> classified message info
-    current: dict[str, dict] = {}
-    for msg in line_messages:
-        raw_description = msg.get("description") or msg.get("text") or msg.get("details") or ""
-        clean_description = html_to_discord_text(raw_description)
-        title = msg.get("title") or msg.get("headline") or "(ohne Titel)"
-
-        # Classify on title + cleaned description so HTML tags can't
-        # accidentally split a station name across a tag boundary.
-        severity, stations = classify(f"{title}\n{clean_description}")
-
-        current[message_id(msg)] = {
-            "title": title,
-            "description": clean_description,
-            "type": message_type(msg),
-            "severity": int(severity),
-            "stations": stations,
-            "validFrom": msg.get("validFrom") or msg.get("fromTime"),
-            "validTo": msg.get("validTo") or msg.get("toTime"),
-        }
-
-    previous = load_state(state_file)
-
-    new_ids = [mid for mid in current if mid not in previous]
-    resolved_ids = [mid for mid in previous if mid not in current]
-
-    error_count = 0
-    sent_count = 0
-
-    # --- New alerts: send each as its own message, remember the id ---
-    for mid in new_ids:
-        info = current[mid]
-        embed = build_embed(
-            title=info["title"],
-            description=info["description"],
-            severity=info["severity"],  # type: ignore[arg-type]
-            line_label=line,
-            msg_type=info["type"],
-            matched_stations=info["stations"],
-            valid_from=info["validFrom"],
-            valid_to=info["validTo"],
-        )
-        try:
-            info["message_id"] = send_new_alert(webhook_url, embed)
-            sent_count += 1
-        except Exception as exc:  # noqa: BLE001
-            print(f"Error sending alert '{info['title']}': {exc}", file=sys.stderr)
-            error_count += 1
-            # Drop it from `current` so it's retried (re-sent) next run
-            # instead of being persisted without a trackable message id.
-            del current[mid]
-
-    # --- Resolved alerts: delete their original message ---
-    carry_over: dict[str, dict] = {}
-    deleted_count = 0
-    for mid in resolved_ids:
-        info = previous[mid]
-        msg_id = info.get("message_id")
-
-        if not delete_resolved or not msg_id:
-            continue  # just forget it, leave the Discord message as-is
-
-        try:
-            delete_message(webhook_url, msg_id)
-            deleted_count += 1
-        except Exception as exc:  # noqa: BLE001
-            print(f"Error deleting resolved alert '{info.get('title', mid)}': {exc}", file=sys.stderr)
-            error_count += 1
-            # Keep it in the state so we retry the deletion next run
-            # instead of losing track of the message id.
-            carry_over[mid] = info
-
-    final_state = {**current, **carry_over}
-    save_state(state_file, final_state)
+    result = reconcile_channel(
+        desired_embeds=desired_embeds,
+        channel_messages=channel_messages,
+        bot_user_id=bot_user_id,
+        line=line,
+        client=client,
+        delete_resolved=delete_resolved,
+    )
+    result.expired_filtered = expired_count
+    result.duplicates_collapsed = collapsed_dups
 
     print(
-        f"Line {line}: {len(current)} active message(s) "
-        f"({expired_count} filtered out as expired), "
-        f"{sent_count} new sent, {deleted_count} resolved deleted, "
-        f"{error_count} error(s)."
+        f"Line {line}: {result.active} active alert(s) "
+        f"({result.expired_filtered} expired filtered, "
+        f"{result.duplicates_collapsed} MVG duplicate(s) collapsed), "
+        f"{result.sent} sent, {result.updated} updated, "
+        f"{result.unchanged} unchanged, {result.deleted} deleted, "
+        f"{result.errors} error(s)."
     )
-    return 0 if error_count == 0 else 1
+    return 0 if result.errors == 0 else 1
 
 
 if __name__ == "__main__":

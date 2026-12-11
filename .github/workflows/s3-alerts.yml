@@ -1,14 +1,14 @@
 name: MVG S3 Alerts
 
 on:
+  # Triggered externally via workflow_dispatch (e.g. cron-job.org).
+  # Uncomment schedule below if you ever want GitHub Actions to poll on its own.
   #schedule:
-  # Every 10 minutes. GitHub may delay scheduled runs under load;
-  # tighten/loosen as needed, but keep MVG's "moderate use" policy in mind.
-  #- cron: "*/10 * * * *"
+  #  - cron: "*/10 * * * *"
   workflow_dispatch: {}
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: mvg-s3-alerts
@@ -27,19 +27,8 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run S3 alert check
+      - name: Run S3 alert sync
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
         run: python main.py
-
-      - name: Commit updated state
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add state/
-          if ! git diff --cached --quiet; then
-            git commit -m "Update S3 alert state [skip ci]"
-            git push
-          else
-            echo "No state changes to commit."
-          fi
